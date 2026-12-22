@@ -2,7 +2,7 @@ import { assess } from './caution.js';
 
 /**
  * Gentlest times to be outside for `minutes`, between 07:00 and 21:00.
- * Order: lowest worst-hour level, then warmest, then soonest. Alternatives never overlap.
+ * Order: lowest worst-hour level, then warmest, then soonest. Alternatives start at least three hours apart.
  */
 export function findWindows(hours, from, minutes, profile, lines, count = 3) {
   const need = Math.max(1, Math.ceil(minutes / 60));
@@ -18,7 +18,7 @@ export function findWindows(hours, from, minutes, profile, lines, count = 3) {
   found.sort((a, b) => a.level - b.level || b.feels - a.feels || a.index - b.index);
   const picked = [];
   for (const w of found) {
-    if (picked.every((p) => Math.abs(p.index - w.index) >= need)) picked.push(w);
+    if (picked.every((p) => Math.abs(p.index - w.index) >= Math.max(3, need))) picked.push(w);
     if (picked.length === count) break;
   }
   return picked;
