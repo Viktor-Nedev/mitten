@@ -3,6 +3,8 @@
 **A knitted winter companion for people in cancer treatment.**
 CodeTheCure Winter Hackathon 2026, category: Patient Experience & Support.
 
+**Live demo: https://viktor-nedev.github.io/mitten/**
+
 ![Today: minus four degrees knitted into a winter scene, next to the advice to stay in](docs/screens/today.png)
 
 ## The problem

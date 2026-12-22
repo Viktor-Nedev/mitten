@@ -31,6 +31,6 @@ Next steps: a review by oncology nurses, testing with patients, and more languag
 
 ## Before you submit
 
-- Add the link to the working demo.
+- Working demo: https://viktor-nedev.github.io/mitten/
 - Record the video (3 minutes at most) and add its link.
 - Choose the category **Patient Experience & Support**, and say whether you are in high school or university, because they are judged separately.
