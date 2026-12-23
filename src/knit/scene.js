@@ -1,4 +1,4 @@
-import { blend, cell, ellipse, FLAKE, HEART, lettering, letteringWidth, motif, rand, rect, taper } from './draw.js';
+import { blend, cell, ellipse, FLAKE, HEART, lettering, letteringWidth, motif, rand, rect, taper, wordmark } from './draw.js';
 
 const SKIES = {
   day: { sky: ['#2f62c4', '#5b93e0', '#9cc7f0', '#f7c9cf'], far: '#8fb0e0', mid: '#5f86c9', near: '#eaf2fb', shade: '#c3d7ef', pine: '#1c5a55', pine2: '#124540', disc: '#ffd9a0' },
@@ -55,14 +55,14 @@ function hem(ctx, cols, y, rows) {
 /** A cached backdrop plus the things that move. */
 export function makeScene(get) {
   let key = '', back = null, land = null;
-  return ({ ctx, cols, rows, frame }) => {
+  return ({ ctx, cols, rows, frame, still }) => {
     const o = get(); // { time, big, snow, wind, lit, hem }
     const p = SKIES[o.time];
     const hemY = o.hem === false ? rows : rows - 14;
     const wide = cols > 90;
     const ground = hemY - Math.round(rows * (wide ? 0.13 : 0.09));
     const nearY = (x) => Math.round(ground + ridge(x, 0.045, 0.08, 2) * 3);
-    const dx = Math.round(cols * (wide ? (o.big ? 0.47 : 0.86) : o.big ? 0.1 : 0.82)), dy = Math.round(rows * (o.big && !wide ? 0.52 : wide ? 0.17 : 0.26));
+    const dx = Math.round(cols * (wide ? (o.big ? 0.47 : 0.86) : o.big ? 0.1 : 0.82)), dy = Math.round(rows * (o.big && !wide ? 0.52 : wide ? 0.17 : o.word ? 0.13 : 0.26));
     const k = [cols, rows, o.time, o.hem, Boolean(o.big)].join();
     if (k !== key) {
       key = k;
@@ -96,8 +96,16 @@ export function makeScene(get) {
       lettering(ctx, o.big, x, y, size, '#fbfcff', wide ? 'right' : 'center');
     }
     ctx.drawImage(land, 0, 0);
+    if (o.word) {
+      const room = cols * (wide ? o.wordWidth ?? 0.5 : 0.88);
+      let size = Math.round(rows * 0.5);
+      while (size > 8 && letteringWidth(o.word, size, 'display') > room) size--;
+      const w = letteringWidth(o.word, size, 'display');
+      const x = Math.round(o.center || !wide ? (cols - w) / 2 : cols * 0.055), y = Math.round(ground * (o.wordAt ?? (wide ? 0.44 : 0.4)) - size * 0.6);
+      wordmark(ctx, o.word, x, y, size, '#fbfcff', p.sky[0], still ? 999 : frame * 1.6);
+    }
     const cx = Math.round(cols * (wide ? 0.7 : 0.52));
-    cabin(ctx, cx, nearY(cx) + 3, Math.max(0.8, Math.min(1.35, rows * 0.0145)), p, frame, o.time !== 'day' || o.lit, Boolean(o.big));
+    cabin(ctx, cx, nearY(cx) + 3, Math.max(0.8, Math.min(1.35, rows * 0.0145)), p, frame, o.time !== 'day' || o.lit, Boolean(o.big) || Boolean(o.word && !wide));
     if (o.snow) {
       const count = Math.round(cols * rows * 0.011 * o.snow), drift = (o.wind ?? 10) / 60;
       ctx.fillStyle = '#ffffff';

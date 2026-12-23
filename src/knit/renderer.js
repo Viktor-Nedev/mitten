@@ -127,7 +127,7 @@ export class Surface {
     const rows = this.fixedRows ?? Math.ceil(H / (sw * 0.86));
     if (src.width !== cols || src.height !== rows) { src.width = cols; src.height = rows; }
     src.getContext('2d').clearRect(0, 0, cols, rows);
-    this.paint({ ctx: src.getContext('2d', { willReadFrequently: false }), cols, rows, frame: this.frame });
+    this.paint({ ctx: src.getContext('2d', { willReadFrequently: false }), cols, rows, frame: this.frame, still: isStill() });
     knit(src, canvas, sw, H / rows, this.hand);
     this.dirty = false;
   }

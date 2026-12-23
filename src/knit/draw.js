@@ -35,12 +35,13 @@ export function blend(ctx, cols, y0, y1, colors) {
 
 const stamps = new Map();
 /** Text as whole stitches, in the hyperlegible face, because numbers have to be read at a glance. */
-function stamp(text, size) {
-  const key = `${text}|${size}`;
+const FACES = { plain: "800 SZpx 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif", display: "400 SZpx Caprasimo, 'Cooper Black', Georgia, serif" };
+function stamp(text, size, face = 'plain') {
+  const key = `${text}|${size}|${face}`;
   let s = stamps.get(key);
   if (!s) {
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    const font = `800 ${size}px 'Atkinson Hyperlegible Next Variable', Verdana, sans-serif`;
+    const font = FACES[face].replace('SZ', size);
     g.font = font; c.width = Math.ceil(g.measureText(text).width) + 2; c.height = Math.ceil(size * 1.2);
     g.font = font; g.textBaseline = 'alphabetic'; g.fillText(text, 1, size * 0.95);
     const px = g.getImageData(0, 0, c.width, c.height).data, dots = [];
@@ -51,7 +52,29 @@ function stamp(text, size) {
   }
   return s;
 }
-export const letteringWidth = (text, size) => stamp(text, size).width;
+export const letteringWidth = (text, size, face) => stamp(text, size, face).width;
+const HEART7 = ['.##.##.', '#######', '#######', '#######', '.#####.', '..###..', '...#...'];
+/**
+ * A word in the display face, knitted in row by row: `done` counts finished rows and the row in work runs back and forth.
+ * An "i" gets a red heart for its dot.
+ */
+export function wordmark(ctx, text, x, y, size, color, shadow, done) {
+  const plain = text.replace('i', 'ı'), s = stamp(plain, size, 'display');
+  const on = ([dx, dy]) => dy + (dy % 2 ? s.width - dx : dx) / s.width <= done;
+  for (const [k, c] of [[Math.max(1, Math.round(size / 16)), shadow], [0, color]]) {
+    ctx.fillStyle = c;
+    for (const d of s.dots) if (on(d)) ctx.fillRect(x + d[0] + k, y + d[1] + k, 1, 1);
+  }
+  const i = text.indexOf('i');
+  if (i < 0 || done < size) return;
+  const g = document.createElement('canvas').getContext('2d');
+  g.font = FACES.display.replace('SZ', size);
+  const mid = 1 + g.measureText(plain.slice(0, i)).width + g.measureText('ı').width / 2;
+  const art = size > 22 ? HEART7 : HEART, w = art[0].length;
+  const low = Math.min(...s.dots.filter(([dx]) => Math.abs(dx - mid) < 2).map(([, dy]) => dy));
+  motif(ctx, Math.round(x + mid - w / 2) + 1, y + low - art.length, shadow, art);
+  motif(ctx, Math.round(x + mid - w / 2), y + low - art.length - 1, '#e2352a', art);
+}
 export function lettering(ctx, text, x, y, size, color, align = 'left') {
   const s = stamp(text, size);
   const left = Math.round(align === 'center' ? x - s.width / 2 : align === 'right' ? x - s.width : x);
