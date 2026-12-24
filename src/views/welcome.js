@@ -6,11 +6,11 @@ import { DOLL, paintDoll } from '../knit/doll.js';
 import { BIG, DAYS, LOOP, paintMitten } from '../knit/mitten.js';
 import { ICON, paintBattery, paintFever, paintHair, paintIce, paintIcon, paintNumb, paintSkin, SWATCH } from '../knit/swatch.js';
 import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
-import { SCARF, paintScarf, scarfRows } from '../knit/scarf.js';
+import { KEY, paintKey, SCARF, paintScarf, scarfRows } from '../knit/scarf.js';
 import { exampleForecast, blankProfile, hasSaved } from '../lib/store.js';
-import { ROWS_PER_DAY, scarfDays } from '../lib/scarf.js';
+import { scarfDays } from '../lib/scarf.js';
 import { addDays, localToday } from '../lib/cycle.js';
-import { $, $$, deg, src } from '../ui.js';
+import { $, $$, src } from '../ui.js';
 import mug from '../art/tea-mug.webp';
 import pines from '../art/felt-pines.webp';
 import appToday from '../art/app-today.webp';
@@ -98,7 +98,12 @@ export function render() {
         <ul><li><span>Day 1</span>Cold sensation: sharp, outside, felt like 9°</li><li><span>Day 8</span>Cold sensation: not at all, outside, felt like 1°</li></ul></div>
       <p class="lead">What you write can only make the advice more careful, never less.</p></div>
     <div class="visit">
-      <div class="hung"><canvas id="w-scarf" role="img" aria-label="A striped knitted scarf, each stripe one winter day, with treatment days and painful days marked"></canvas><ul class="notes"></ul></div>
+      <div class="hung"><canvas id="w-scarf" role="img" aria-label="A striped knitted scarf, each stripe one winter day, with treatment days and painful days marked"></canvas>
+        <ul class="key" aria-label="How to read the scarf">
+          <li><canvas data-key="dots" aria-hidden="true"></canvas>Cold hurt</li>
+          <li><canvas data-key="zigzag" aria-hidden="true"></canvas>Treatment</li>
+          <li><canvas data-key="yarns" aria-hidden="true"></canvas>Cold to mild</li>
+        </ul></div>
       <canvas id="w-nurse" role="img" aria-label="A knitted nurse reading the diary on a clipboard"></canvas>
     </div>
   </div></section>
@@ -157,13 +162,10 @@ export function mount() {
   const cold = (ago, sense) => ({ type: 'cold', date: addDays(today, -ago), sense });
   const days = scarfDays(exampleForecast().days, today, { ...blankProfile(), lastTreatment: last, treatments: [addDays(last, -14)] }, [cold(1, 2), cold(13, 1)]).slice(-18);
   const c = $('#w-scarf'), rows = scarfRows(days), whole = paintScarf(days); c.style.aspectRatio = `${SCARF.cols} / ${rows * 0.86}`;
-  // notes pinned beside their stripes; the newest day is at the top
-  const newest = [...days].reverse(), mid = newest.reduce((best, d, i) => (i > 5 && i < 11 && d.low < newest[best].low ? i : best), 6);
-  const notes = [[1, 'Dots: cold hurt that day'], [2, 'Zigzag: treatment day'], [mid, `${newest[mid].yarn.name}: a low of ${deg(newest[mid].low)}`], [16, 'The treatment before']];
-  $('.notes').innerHTML = notes.map(([i, text], n) => `<li style="top:${((SCARF.fringe + (i + 0.5) * ROWS_PER_DAY + [-2.5, 2.5, 0, 0][n]) / rows * 100).toFixed(1)}%">${text}</li>`).join('');
+  const newest = [...days].reverse();
+  $$('[data-key]').forEach((k) => new Surface(k, { ...KEY, paint: paintKey(k.dataset.key) }));
   new Surface(c, { cols: SCARF.cols, rows, animated: true, paint: (g) => {
     const left = g.still ? 0 : Math.max(0, Math.round(rows * 0.6) - g.frame * 2);
-    if (!left) $('.notes').classList.add('on');
     g.ctx.save(); g.ctx.translate(0, -left); whole(g); g.ctx.restore();
   } });
   new Surface($('#w-nurse'), { cols: NURSE.cols, rows: NURSE.rows, animated: true, paint: paintNurse(newest.map((d) => d.yarn.hex)) });

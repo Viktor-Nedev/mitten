@@ -39,6 +39,7 @@ export const paintRoom = (at) => ({ ctx, cols, rows, frame, still }) => {
   const { x, y } = at(cols, rows), f = still ? 0 : frame, wide = cols > 90, floor = y - 5;
   rect(ctx, 0, floor, cols, rows, '#7c4437'); rect(ctx, 0, floor, cols, 1, '#f6b32e'); rect(ctx, 0, floor + 1, cols, 1, '#5b2f26');
   for (let r = floor + 5; r < rows; r += 5) for (let c = 0; c < cols; c++) if ((c + r * 3) % 17) cell(ctx, c, r, '#69372c');
+  for (let i = 0; i < cols; i += 22) motif(ctx, i + 6, rows - 11, '#8d5243', FLAKE);
   // rug
   const w = wide ? 40 : 34;
   for (let i = 0; i < 8; i++) { const half = Math.round(w / 2 * Math.sqrt(1 - ((i - 3.5) / 4.6) ** 2)); rect(ctx, x - half, y - 3 + i, half * 2 + 1, 1, i === 0 || i === 7 ? '#fbfcff' : i % 3 === 1 ? '#f6b9c1' : '#a81f3a'); }
@@ -55,5 +56,4 @@ export const paintRoom = (at) => ({ ctx, cols, rows, frame, still }) => {
     const px = Math.min(cols - 8, x + 31);
     if (px > x + 24) { taper(ctx, px, floor - 5, 9, 10, 7, '#c9562f'); rect(ctx, px - 6, floor - 6, 12, 2, '#a8411f'); for (const [dx, h] of [[-5, 9], [-2, 14], [2, 12], [5, 8]]) ellipse(ctx, px + dx, floor - 6 - h / 2 + (Math.sin(f * 0.05 + dx) > 0.6 ? 1 : 0), 1.8, h / 2, dx % 2 ? '#2f9a7f' : '#1f7a6a'); }
   }
-  for (let i = 0; i < cols; i += 22) motif(ctx, i + 6, rows - 11, '#8d5243', FLAKE);
 };
