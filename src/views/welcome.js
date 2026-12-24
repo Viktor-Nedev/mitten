@@ -1,5 +1,6 @@
 import { Surface, isStill } from '../knit/renderer.js';
 import { makeScene, timeOfDay } from '../knit/scene.js';
+import { GEAR_ICON, paintGear, paintYard } from '../knit/gear.js';
 import { DOLL, paintDoll } from '../knit/doll.js';
 import { BIG, DAYS, LOOP, paintMitten } from '../knit/mitten.js';
 import { ICON, paintBattery, paintFever, paintHair, paintIce, paintIcon, paintNumb, paintSkin, SWATCH } from '../knit/swatch.js';
@@ -16,13 +17,14 @@ import appCheck from '../art/app-check.webp';
 
 
 export const title = 'Mitten';
+/** What the doll wears, the side effect it answers, and why. */
 const GEAR = [
-  ['boots', 'Boots', 'Good soles help when your feet feel less.'],
-  ['coat', 'Coat', 'Layers, so you can take one off if you warm up.'],
-  ['scarf', 'Scarf', 'Breathing through it takes the edge off cold air.'],
-  ['hat', 'Hat', 'A bare scalp feels cold and wind more.'],
-  ['gloves', 'Mittens', 'On before you open the door. Cold handles can hurt.'],
-  ['flask', 'Flask', 'Something warm to hold and sip.'],
+  ['boots', 'Boots', 'Numb feet', 'Good soles help when your feet feel less.'],
+  ['coat', 'Coat', 'Every cold day', 'Layers, so you can take one off if you warm up.'],
+  ['scarf', 'Scarf', 'Throat tightness', 'Breathing through it takes the edge off cold air.'],
+  ['hat', 'Hat', 'Hair loss', 'A bare scalp feels cold and wind more.'],
+  ['gloves', 'Mittens', 'Cold or numb hands', 'On before you open the door. Cold handles can hurt.'],
+  ['flask', 'Flask', 'No cold drinks', 'Something warm to hold and sip.'],
 ];
 const start = (cls) => (hasSaved() ? `<a class="btn ${cls}" href="#/today" data-act="mine">Open my Mitten</a>` : `<a class="btn ${cls}" href="#/setup">Set up mine</a>`);
 const trim = (id) => `<canvas class="trim" id="${id}" aria-hidden="true"></canvas>`;
@@ -45,8 +47,8 @@ export function render() {
   return `
   <section class="hero banner">
     <canvas class="scene" id="w-scene" role="img" aria-label="The word Mitten knitted into a winter sky, over snowy pine hills and a red cabin"></canvas>
-    <div class="tag promise"><h1><span class="sr">Mitten: </span>A winter companion for people in cancer treatment</h1>
-      <div class="row"><button class="btn red" data-act="example">Try an example</button>${start('line')}</div></div>
+    <div class="tag felt plum promise"><h1><span class="sr">Mitten: </span>A winter companion for people in cancer treatment</h1>
+      <div class="row"><button class="btn red" data-act="example">Try an example</button>${start('white')}</div></div>
   </section>
   <section class="band berry intro"><div class="wrap duo flip">
     <div>
@@ -79,24 +81,26 @@ export function render() {
       <p class="small">No account. What you enter stays on this device.</p></div>
     <div class="screens">${art(appToday, 'app-wide', 1100, 760, 'The Today screen: minus four degrees, day 2 after treatment, and the advice to stay in with its reasons')}${art(appCheck, 'app-phone', 390, 760, 'The Check screen on a phone: call your care team now, with a call button and the words to say')}</div>
   </div></section>
-  <section class="band sky"><div class="wrap duo">
+  ${trim('t-4')}
+  <section class="band sky yard"><canvas id="w-yard" class="scene" aria-hidden="true"></canvas><div class="wrap duo">
     <div class="doll-box"><canvas id="w-doll" role="img" aria-label="A knitted person who puts on the clothes you choose"></canvas><div class="mug"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M30 58c-12-16 12-26 0-44M52 58c-12-18 12-30 0-52M74 58c-12-16 12-26 0-44"/></svg>${art(mug, '', 420, 381)}</div></div>
-    <div><h2>Dressed for your side effects, not only for the weather</h2>
-      <p class="lead">Every item on the list comes with its reason. Tap a piece to put it on or take it off.</p>
-      <div class="gear" role="group" aria-label="Dress the doll">${GEAR.map(([id, name]) => `<button data-gear="${id}" aria-pressed="false">${name}</button>`).join('')}</div>
+    <div class="tag felt cream closet"><h2>Dressed for your side effects, not only for the weather</h2>
+      <p>Every item answers something treatment does. Tap a piece to put it on or take it off.</p>
+      <div class="gear" role="group" aria-label="Dress the doll">${GEAR.map(([id, name, effect]) => `<button data-gear="${id}" aria-pressed="false"><i class="tile"><canvas data-gear-icon="${id}" aria-hidden="true"></canvas></i><span><b>${name}</b><small>${effect}</small></span></button>`).join('')}</div>
       <p class="gear-why"></p></div>
   </div></section>
   ${trim('t-3')}
   <section class="band pine scarf-band"><div class="wrap duo flip">
     <div><h2>A diary your care team can read at a glance</h2>
       <p class="lead">Note how the cold felt, and each day becomes a stripe in the colour of its weather. Treatments and hard days are marked, so a pattern is easy to see at your next appointment.</p>
-      <div class="tag sample"><b>For your care team</b> <small>(example)</small>
+      <div class="tag felt marigold sample"><b>For your care team</b> <small>(example)</small>
         <ul><li><span>Day 1</span>Cold sensation: sharp, outside, felt like 9°</li><li><span>Day 8</span>Cold sensation: not at all, outside, felt like 1°</li></ul></div>
       <p class="lead">What you write can only make the advice more careful, never less.</p></div>
     <div class="scarf-peek"><canvas id="w-scarf" role="img" aria-label="A striped knitted scarf, each stripe one winter day, with treatment days marked"></canvas></div>
   </div></section>
+  ${trim('t-5')}
   <section class="hero finale"><canvas class="scene" id="w-end" role="img" aria-label="Night over a snowy forest, with the words Stay warm knitted into the sky"></canvas>${art(pines, 'pines', 1920, 645)}
-    <div class="row last"><button class="btn white" data-act="example">Try an example</button>${start('red')}</div></section>`;
+    <div class="row last"><button class="btn mari" data-act="example">Try an example</button>${start('night')}</div></section>`;
 }
 
 export function mount() {
@@ -116,11 +120,14 @@ export function mount() {
   $$('[data-day]').forEach((b) => b.addEventListener('click', () => { from = day; day = Number(b.dataset.day); began = now; pressed(); mitten.redraw(); }));
 
   for (const [id, paint] of EFFECTS) new Surface($(`#s-${id}`), { ...SWATCH, paint, animated: true });
-  const T = { 't-1': ['hearts', '#a81f3a', '#3c2154', '#f6b32e', '#a81f3a'], 't-2': ['zigzag', '#3c2154', '#f6b32e', '#c22b22', '#fbfcff'], 't-3': ['pines', '#8fc1ee', '#0f3f3a', '#1f7a6a', '#fbfcff'] };
+  const T = { 't-1': ['hearts', '#a81f3a', '#3c2154', '#f6b32e', '#a81f3a'], 't-2': ['zigzag', '#3c2154', '#f6b32e', '#c22b22', '#fbfcff'], 't-4': ['flakes', '#f6b32e', '#8fc1ee', '#2f5fc4', '#fbfcff'], 't-5': ['hearts', '#0f3f3a', '#12143f', '#a81f3a', '#fbfcff'], 't-3': ['pines', '#8fc1ee', '#0f3f3a', '#1f7a6a', '#fbfcff'] };
   for (const [id, args] of Object.entries(T)) new Surface($(`#${id}`), { paint: paintTrim(...args), stitch: small ? 7 : 10, rows: TRIM_ROWS });
   const ink = { '#': '#fbfcff', o: '#8fc1ee', x: '#f6b32e' };
   const bg = { clock: '#a81f3a', phone: '#1c5a4e', house: '#3c2154' };
   $$('[data-icon]').forEach((c) => new Surface(c, { ...ICON, paint: paintIcon(c.dataset.icon, bg[c.dataset.icon], ink) }));
+
+  new Surface($('#w-yard'), { paint: paintYard, stitch: small ? 7 : 10, animated: true });
+  $$('[data-gear-icon]').forEach((c) => new Surface(c, { ...GEAR_ICON, paint: paintGear(c.dataset.gearIcon) }));
 
   // the doll dresses itself once, then it is yours
   const on = new Set(); let mine = false;
@@ -128,12 +135,12 @@ export function mount() {
   const paint = paintDoll(on);
   const doll = new Surface($('#w-doll'), { ...DOLL, animated: true, paint: (g) => {
     const n = g.still ? GEAR.length : Math.floor(g.frame / 7);
-    if (!mine && on.size < Math.min(n, GEAR.length)) { GEAR.slice(0, n).forEach(([id]) => on.add(id)); wear(); $('.gear-why').textContent = GEAR[Math.min(n, GEAR.length) - 1][2]; }
+    if (!mine && on.size < Math.min(n, GEAR.length)) { GEAR.slice(0, n).forEach(([id]) => on.add(id)); wear(); $('.gear-why').textContent = GEAR[Math.min(n, GEAR.length) - 1][3]; }
     paint(g);
   } });
   $$('[data-gear]').forEach((b) => b.addEventListener('click', () => {
     mine = true; $('.gear-why').setAttribute('aria-live', 'polite'); const id = b.dataset.gear;
-    if (!on.delete(id)) { on.add(id); $('.gear-why').textContent = GEAR.find(([g]) => g === id)[2]; } else $('.gear-why').textContent = '';
+    if (!on.delete(id)) { on.add(id); $('.gear-why').textContent = GEAR.find(([g]) => g === id)[3]; } else $('.gear-why').textContent = '';
     wear(); doll.redraw();
   }));
 
