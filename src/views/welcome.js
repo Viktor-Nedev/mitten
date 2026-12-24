@@ -9,6 +9,17 @@ import { exampleForecast, blankProfile, hasSaved } from '../lib/store.js';
 import { scarfDays } from '../lib/scarf.js';
 import { addDays, localToday } from '../lib/cycle.js';
 import { $, $$, src } from '../ui.js';
+import basket from '../art/yarn-basket.webp';
+import mug from '../art/tea-mug.webp';
+import pines from '../art/felt-pines.webp';
+import rod from '../art/knitting-needle.webp';
+import threaded from '../art/needle-thread.webp';
+import wood from '../art/button-wood.webp';
+import oak from '../art/button-oak.webp';
+import berry from '../art/button-berry.webp';
+import mari from '../art/button-mari.webp';
+import sky from '../art/button-sky.webp';
+import cream from '../art/button-cream.webp';
 
 export const title = 'Mitten';
 const GEAR = [
@@ -22,8 +33,9 @@ const GEAR = [
 const start = () => (hasSaved() ? '<a class="btn white" href="#/today" data-act="mine">Open my Mitten</a>' : '<a class="btn white" href="#/setup">Set up mine</a>');
 const trim = (id) => `<canvas class="trim" id="${id}" aria-hidden="true"></canvas>`;
 const swatch = (id, label) => `<div class="swatch"><canvas id="${id}" role="img" aria-label="${label}"></canvas></div>`;
-const feature = (icon, h, p) => `<li><canvas data-icon="${icon}" aria-hidden="true"></canvas><div><h3>${h}</h3><p>${p}</p></div></li>`;
-const NEEDLE = '<svg viewBox="0 0 90 16" aria-hidden="true"><path d="M2 8 22 3h58a5 5 0 0 1 0 10H22z" fill="#e8ecf8"/><path d="M66 8h14" stroke="#6b4a86" stroke-width="3" stroke-linecap="round"/></svg>';
+const feature = (icon, knob, h, p) => `<li><div class="patch"><canvas data-icon="${icon}" aria-hidden="true"></canvas>${art(knob, 'knob', 120, 120)}</div><div><h3>${h}</h3><p>${p}</p></div></li>`;
+const art = (file, cls, w, h) => `<img class="${cls}" src="${file}" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`;
+const BUTTONS = [mari, sky, cream];
 
 export function render() {
   return `
@@ -34,14 +46,14 @@ export function render() {
   <section class="band berry intro"><div class="wrap duo flip">
     <div>
       <h2 class="big">Winter is harder during cancer treatment</h2>
-      <div class="sew" aria-hidden="true"><i></i>${NEEDLE}</div>
+      <div class="sew" aria-hidden="true"><i></i>${art(threaded, 'threaded', 360, 81)}</div>
       <p class="lead">Mitten reads the forecast, your treatment day and your side effects, and gives you one plain answer: go, wrap up, or stay in.</p>
       <div class="row">${start()}<button class="btn ghost" data-act="example">Try an example</button></div>
       <p class="small">No account. What you enter stays on this device.</p>
     </div>
     <div class="answer">
       <canvas id="w-mitten" role="img" aria-label="A big knitted mitten. A temperature, a treatment day and a side effect drop in, and it knits an answer"></canvas>
-      <div class="days" role="group" aria-label="Example days">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${!i}"><span>${d.temp}, day ${d.day}, ${d.feel}</span><b>${d.answer}</b></button>`).join('')}</div>
+      <div class="days" role="group" aria-label="Example days">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${!i}">${art(BUTTONS[i], 'knob', 120, 120)}<span>${d.temp}, day ${d.day}, ${d.feel}</span><b>${d.answer}</b></button>`).join('')}</div>
     </div>
   </div></section>
   ${trim('t-1')}
@@ -59,32 +71,32 @@ export function render() {
   ${trim('t-2')}
   <section class="band marigold"><div class="wrap duo">
     <div>
-      <div class="doll-box"><canvas id="w-doll" role="img" aria-label="A knitted person who puts on the clothes you choose"></canvas></div>
+      <div class="doll-box"><canvas id="w-doll" role="img" aria-label="A knitted person who puts on the clothes you choose"></canvas><div class="mug"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M30 58c-12-16 12-26 0-44M52 58c-12-18 12-30 0-52M74 58c-12-16 12-26 0-44"/></svg>${art(mug, '', 420, 381)}</div></div>
       <div class="gear" role="group" aria-label="Dress the doll">${GEAR.map(([id, name]) => `<button data-gear="${id}" aria-pressed="false">${name}</button>`).join('')}</div>
       <p class="gear-why" aria-live="polite">Tap a piece to put it on or take it off.</p>
     </div>
     <div><h2>It finds the gentlest hour, and dresses you for it</h2>
       <ul class="patches">
-        ${feature('clock', 'The kindest time to go', 'Need to get to the pharmacy? Say how long it takes. Mitten looks through the days ahead, and every item of clothing comes with its reason.')}
-        ${feature('phone', 'Is it the cold, or is it a call?', 'Three short questions sort a chilly evening from a possible fever, and write down what to say on the phone.')}
-        ${feature('house', 'A house without cold traps', 'The fridge, the tap, the keys. Go room by room and swap what hurts.')}
+        ${feature('clock', wood, 'The kindest time to go', 'Need to get to the pharmacy? Say how long it takes. Mitten looks through the days ahead, and every item of clothing comes with its reason.')}
+        ${feature('phone', berry, 'Is it the cold, or is it a call?', 'Three short questions sort a chilly evening from a possible fever, and write down what to say on the phone.')}
+        ${feature('house', oak, 'A house without cold traps', 'The fridge, the tap, the keys. Go room by room and swap what hurts.')}
       </ul></div>
   </div></section>
   ${trim('t-3')}
   <section class="band sky scarf-band"><div class="wrap duo flip">
     <div><h2>Your winter becomes a scarf</h2>
       <p class="lead">Knitters have long made “temperature blankets”, one stripe for each day’s weather. Yours also marks treatments and hard days. Show it to your care team, or give the pattern to someone who knits.</p>
-      <div class="row">${start().replace('white', 'red')}<button class="btn line" data-act="example">Try an example</button></div></div>
-    <div class="needlework"><svg class="needles" viewBox="0 0 460 60" aria-hidden="true"><g stroke-linecap="round" stroke-width="13"><path d="M40 34 440 24" stroke="#8a4a22"/><path d="M40 31 440 21" stroke="#c98146" stroke-width="5"/></g><circle cx="30" cy="34" r="16" fill="#c22b22"/></svg><div class="scarf-peek"><canvas id="w-scarf" role="img" aria-label="A striped scarf being knitted, each stripe one winter day"></canvas></div></div>
+      <div class="row">${start().replace('white', 'red')}<button class="btn line" data-act="example">Try an example</button></div>${art(basket, 'basket', 760, 608)}</div>
+    <div class="needlework">${art(rod, 'needles', 800, 83)}<div class="scarf-peek"><canvas id="w-scarf" role="img" aria-label="A striped scarf being knitted, each stripe one winter day"></canvas></div></div>
   </div></section>
-  <section class="hero finale"><canvas class="scene" id="w-end" role="img" aria-label="Night over the same hills, with the words Stay warm knitted into the sky"></canvas></section>`;
+  <section class="hero finale"><canvas class="scene" id="w-end" role="img" aria-label="Night over the same hills, with the words Stay warm knitted into the sky"></canvas>${art(pines, 'pines', 1920, 645)}</section>`;
 }
 
 export function mount() {
   const small = innerWidth < 720;
   const scene = (id, o, stitch) => new Surface($(id), { paint: makeScene(() => o), stitch, animated: true, touch: true });
   scene('#w-scene', { time: small ? 'dusk' : timeOfDay(16), snow: 1, wind: 12, lit: true, word: 'Mitten' }, small ? 5 : 10);
-  scene('#w-end', { time: 'night', snow: 0.8, wind: 8, lit: true, word: 'Stay warm', center: true, wordWidth: 0.46, wordAt: small ? 0.56 : 0.42 }, small ? 5 : 9);
+  scene('#w-end', { time: 'night', snow: 0.8, wind: 8, lit: true, word: 'Stay warm', center: true, wordWidth: 0.46, wordAt: 0.27, hem: false, empty: true }, small ? 5 : 9);
 
   // the big mitten: runs through the three days until someone picks one
   let day = 0, from = 1, began = 0, now = 0;

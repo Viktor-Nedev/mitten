@@ -82,7 +82,7 @@ export function makeScene(get) {
       for (let i = 0; i < cols / 5; i++) { const x = rand(i + 5) * cols; pine(l, x, ground - rows * 0.03 + rand(i) * 3, 7 + rand(i + 40) * 5, { ...p, near: p.far }); }
       for (let x = 0; x < cols; x++) { rect(l, x, nearY(x), 1, rows, p.near); if (rand(x * 3) > 0.45) rect(l, x, nearY(x) + 3 + rand(x) * 7, 2, 1, p.shade); }
       const H = Math.round(rows * 0.2);
-      for (const [fx, s] of wide ? [[0.03, 1], [0.08, 0.75], [0.6, 0.7], [0.93, 1.1], [0.985, 0.8]] : [[0.05, 0.75], [0.93, 0.9]]) pine(l, Math.round(cols * fx), nearY(cols * fx) + 3, Math.round(H * s), p);
+      if (!o.empty) for (const [fx, s] of wide ? [[0.03, 1], [0.08, 0.75], [0.6, 0.7], [0.93, 1.1], [0.985, 0.8]] : [[0.05, 0.75], [0.93, 0.9]]) pine(l, Math.round(cols * fx), nearY(cols * fx) + 3, Math.round(H * s), p);
       if (o.hem !== false) hem(l, cols, hemY, rows);
     }
     ctx.drawImage(back, 0, 0);
@@ -105,7 +105,7 @@ export function makeScene(get) {
       wordmark(ctx, o.word, x, y, size, '#fbfcff', p.sky[0], still ? 999 : frame * 1.6);
     }
     const cx = Math.round(cols * (wide ? 0.7 : 0.52));
-    cabin(ctx, cx, nearY(cx) + 3, Math.max(0.8, Math.min(1.35, rows * 0.0145)), p, frame, o.time !== 'day' || o.lit, Boolean(o.big) || Boolean(o.word && !wide));
+    if (!o.empty) cabin(ctx, cx, nearY(cx) + 3, Math.max(0.8, Math.min(1.35, rows * 0.0145)), p, frame, o.time !== 'day' || o.lit, Boolean(o.big) || Boolean(o.word && !wide));
     if (o.snow) {
       const count = Math.round(cols * rows * 0.011 * o.snow), drift = (o.wind ?? 10) / 60;
       ctx.fillStyle = '#ffffff';

@@ -64,7 +64,7 @@ document.addEventListener('click', async (e) => {
   if (act === 'mine' && state.example) { leaveExample(); live.forecast = null; live.key = ''; }
   if (act === 'leave') { leaveExample(); live.forecast = null; live.key = ''; go(hasSaved() ? 'today' : 'setup'); }
   if (act === 'retry') { await loadWeather(true); draw(); }
-  if (act === 'pause') { paused = !paused; setPaused(paused); chrome(); $('[data-act=pause]')?.focus(); }
+  if (act === 'pause') { paused = !paused; setPaused(paused); document.body.classList.toggle('paused', paused); chrome(); $('[data-act=pause]')?.focus(); }
   const a = e.target.closest('a[href^="#"]');
   if (a && !a.getAttribute('href').startsWith('#/')) { e.preventDefault(); const t = $(a.getAttribute('href')); t?.scrollIntoView({ behavior: isStill() ? 'auto' : 'smooth' }); if (t?.id === 'main') t.focus(); }
 });
