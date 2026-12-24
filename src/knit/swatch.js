@@ -45,6 +45,32 @@ export function paintNumb({ ctx, frame, still }) {
   if (cold > 2) rect(ctx, 32, 21, 4, 2, '#8fc1ee');
 }
 
+/** Energy that runs down faster than it fills. */
+export function paintBattery({ ctx, frame, still }) {
+  square(ctx, '#1c5a4e', '#2f8a78', '#0e3a33');
+  rect(ctx, 8, 14, 20, 13, WOOL); rect(ctx, 28, 18, 3, 5, WOOL); rect(ctx, 10, 16, 16, 9, '#0e3a33');
+  const n = still ? 1 : 3 - Math.min(2, Math.floor((frame % 48) / 12));
+  for (let i = 0; i < n; i++) rect(ctx, 11 + i * 5, 17, 4, 7, n === 1 ? (still || frame % 6 < 4 ? '#ff8d7d' : '#0e3a33') : '#f6b32e');
+}
+
+/** Wind over a bare head. */
+export function paintHair({ ctx, frame }) {
+  square(ctx, '#8fc1ee', '#b9dbf7', '#2f62c4');
+  ellipse(ctx, 23, 20, 8, 9, '#d9a07c'); rect(ctx, 19, 28, 8, 4, '#c78a66'); rect(ctx, 13, 32, 20, 5, '#a81f3a'); rect(ctx, 31, 19, 2, 4, '#c78a66');
+  rect(ctx, 18, 20, 2, 3, INK); rect(ctx, 25, 20, 2, 3, INK); rect(ctx, 20, 26, 5, 1, '#8c3b34'); rect(ctx, 19, 13, 4, 2, '#edbd9d');
+  for (let i = 0; i < 3; i++) { const x = ((frame * 0.8 + i * 13) % 34) - 6; for (let k = 0; k < 9; k++) if (x + k >= 3 && x + k < 35) cell(ctx, x + k, 6 + i * 3 + (k > 5 ? 1 : 0), WOOL); }
+}
+
+/** Winter sun and a tube of cream. */
+export function paintSkin({ ctx, frame, still }) {
+  square(ctx, '#e07b39', '#f0a36b', '#8a3f12');
+  const on = still || frame % 16 < 11;
+  ellipse(ctx, 11, 12, 4, 4, '#ffe08a');
+  if (on) for (const [x, y] of [[11, 5], [11, 19], [4, 12], [18, 12], [6, 7], [16, 7], [6, 17], [16, 17]]) cell(ctx, x, y, '#ffe08a');
+  rect(ctx, 21, 13, 10, 17, WOOL); rect(ctx, 20, 11, 12, 2, '#c9d1ea'); rect(ctx, 24, 30, 4, 4, '#2f62c4');
+  rect(ctx, 25, 17, 2, 8, RED); rect(ctx, 22, 20, 8, 2, RED);
+}
+
 const ART = {
   clock: ['...#####...', '..#ooooo#..', '.#ooo#ooo#.', '#oooo#oooo#', '#oooo#oooo#', '#oooo###oo#', '#ooooooooo#', '#ooooooooo#', '.#ooooooo#.', '..#ooooo#..', '...#####...'],
   phone: ['.#######...', '.#ooooo#...', '.#ooooo#.x.', '.#ooooo#..x', '.#ooooo#x.x', '.#ooooo#..x', '.#ooooo#.x.', '.#ooooo#...', '.#######...', '.###o###...', '.#######...'],

@@ -36,7 +36,7 @@ One app that joins three things: the live forecast, the day of the treatment cyc
    - `learn` personal cold line from the diary
    - `scarf` day bands, yarn colours, written pattern
 3. **Knit engine.** A WebGL shader that turns a tiny picture into stockinette stitches, shared by all canvases, with a plain canvas fallback.
-4. **Pictures.** Landscape, doll, house, scarf. All drawn in code.
+4. **Pictures.** Landscape, doll, house, scarf. All drawn in code. The welcome page adds a few felt and wood images.
 5. **Screens.** Welcome, setup, Today, Go out, Check, Home, Scarf.
 6. **Access.** Keyboard, screen reader names, contrast, large targets, reduced motion, a pause button, 360 px screens.
 7. **Offline.** Installable, last forecast kept, all data on the device.

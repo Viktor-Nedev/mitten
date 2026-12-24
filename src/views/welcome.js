@@ -2,24 +2,18 @@ import { Surface, isStill } from '../knit/renderer.js';
 import { makeScene, timeOfDay } from '../knit/scene.js';
 import { DOLL, paintDoll } from '../knit/doll.js';
 import { BIG, DAYS, LOOP, paintMitten } from '../knit/mitten.js';
-import { ICON, paintFever, paintIce, paintIcon, paintNumb, SWATCH } from '../knit/swatch.js';
+import { ICON, paintBattery, paintFever, paintHair, paintIce, paintIcon, paintNumb, paintSkin, SWATCH } from '../knit/swatch.js';
 import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
 import { SCARF, paintScarf, scarfRows } from '../knit/scarf.js';
 import { exampleForecast, blankProfile, hasSaved } from '../lib/store.js';
 import { scarfDays } from '../lib/scarf.js';
 import { addDays, localToday } from '../lib/cycle.js';
 import { $, $$, src } from '../ui.js';
-import basket from '../art/yarn-basket.webp';
 import mug from '../art/tea-mug.webp';
 import pines from '../art/felt-pines.webp';
-import rod from '../art/knitting-needle.webp';
-import threaded from '../art/needle-thread.webp';
-import wood from '../art/button-wood.webp';
-import oak from '../art/button-oak.webp';
-import berry from '../art/button-berry.webp';
-import mari from '../art/button-mari.webp';
-import sky from '../art/button-sky.webp';
-import cream from '../art/button-cream.webp';
+import appToday from '../art/app-today.webp';
+import appCheck from '../art/app-check.webp';
+
 
 export const title = 'Mitten';
 const GEAR = [
@@ -30,73 +24,86 @@ const GEAR = [
   ['gloves', 'Mittens', 'On before you open the door. Cold handles can hurt.'],
   ['flask', 'Flask', 'Something warm to hold and sip.'],
 ];
-const start = () => (hasSaved() ? '<a class="btn white" href="#/today" data-act="mine">Open my Mitten</a>' : '<a class="btn white" href="#/setup">Set up mine</a>');
+const start = (cls) => (hasSaved() ? `<a class="btn ${cls}" href="#/today" data-act="mine">Open my Mitten</a>` : `<a class="btn ${cls}" href="#/setup">Set up mine</a>`);
 const trim = (id) => `<canvas class="trim" id="${id}" aria-hidden="true"></canvas>`;
-const swatch = (id, label) => `<div class="swatch"><canvas id="${id}" role="img" aria-label="${label}"></canvas></div>`;
-const feature = (icon, knob, h, p) => `<li><div class="patch"><canvas data-icon="${icon}" aria-hidden="true"></canvas>${art(knob, 'knob', 120, 120)}</div><div><h3>${h}</h3><p>${p}</p></div></li>`;
-const art = (file, cls, w, h) => `<img class="${cls}" src="${file}" width="${w}" height="${h}" alt="" loading="lazy" decoding="async">`;
-const BUTTONS = [mari, sky, cream];
+const art = (file, cls, w, h, alt = '') => `<img class="${cls}" src="${file}" width="${w}" height="${h}" alt="${alt}" loading="lazy" decoding="async">`;
+const feature = (icon, h, p) => `<li><canvas data-icon="${icon}" aria-hidden="true"></canvas><div><h3>${h}</h3><p>${p}</p></div></li>`;
+/** Each side effect: its picture, what winter does to it, what the app does about it, and the source. */
+const EFFECTS = [
+  ['ice', paintIce, 'Cold hurts', 'After each dose of oxaliplatin, patients are told to avoid cold air, cold drinks and cold objects for five days.', 'Counts the days and is stricter while they last.', 'medline'],
+  ['numb', paintNumb, 'Numb hands and feet', 'They may not notice frostbite, a hot tap or an icy step.', 'Warns you about frost and ice, and says what to wear.', 'nciNerve'],
+  ['fever', paintFever, 'Infection risk', 'A shiver is easy to blame on the weather. During chemo, 38°C means call at once.', 'Asks three questions and writes down what to say.', 'cdcFever'],
+  ['tired', paintBattery, 'Deep tiredness', 'With anemia, a short walk in the cold can take all you have.', 'Finds the gentlest hour and reminds you to plan a warm place to sit.', 'nciAnemia'],
+  ['hair', paintHair, 'Hair loss', 'A bare scalp feels cold and wind more, even indoors.', 'Watches the wind and puts a soft hat on your list.', 'macHair'],
+  ['skin', paintSkin, 'Sore skin', 'Cold, dry air is hard on it, and treated skin can burn in winter sun too.', 'Adds moisturiser, and SPF when the sun is strong enough.', 'macSkin'],
+];
+const effect = ([id, , name, winter, help, source]) => `<li>
+  <div class="swatch"><canvas id="s-${id}" aria-hidden="true"></canvas></div>
+  <div><h3>${name}</h3><p>${winter}${src(source)}</p><p class="helps"><b>Mitten:</b> ${help}</p></div></li>`;
 
 export function render() {
   return `
   <section class="hero banner">
-    <h1 class="sr">Mitten</h1>
     <canvas class="scene" id="w-scene" role="img" aria-label="The word Mitten knitted into a winter sky, over snowy pine hills and a red cabin"></canvas>
+    <div class="tag promise"><h1><span class="sr">Mitten: </span>A winter companion for people in cancer treatment</h1>
+      <div class="row"><button class="btn red" data-act="example">Try an example</button>${start('line')}</div></div>
   </section>
   <section class="band berry intro"><div class="wrap duo flip">
     <div>
-      <h2 class="big">Winter is harder during cancer treatment</h2>
-      <div class="sew" aria-hidden="true"><i></i>${art(threaded, 'threaded', 360, 81)}</div>
-      <p class="lead">Mitten reads the forecast, your treatment day and your side effects, and gives you one plain answer: go, wrap up, or stay in.</p>
-      <div class="row">${start()}<button class="btn ghost" data-act="example">Try an example</button></div>
-      <p class="small">No account. What you enter stays on this device.</p>
+      <p class="when">Day 2 after chemo. −4° outside.</p>
+      <h2 class="big">The door handle stings. The air tightens your throat.</h2>
+      <p class="lead">Is it safe to walk to the pharmacy? A weather app does not know what day of treatment it is. The hospital leaflet does not know the weather.</p>
+      <p class="lead">Mitten knows both. It reads the forecast, your treatment day and your side effects, and gives you one plain answer.</p>
+      <p class="why-knit"><b>Why a mitten?</b> With some chemo, touching cold things hurts. And a hat or a scarf is what people knit for someone in treatment.${src('medline')}</p>
     </div>
     <div class="answer">
       <canvas id="w-mitten" role="img" aria-label="A big knitted mitten. A temperature, a treatment day and a side effect drop in, and it knits an answer"></canvas>
-      <div class="days" role="group" aria-label="Example days">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${!i}">${art(BUTTONS[i], 'knob', 120, 120)}<span>${d.temp}, day ${d.day}, ${d.feel}</span><b>${d.answer}</b></button>`).join('')}</div>
+      <div class="days" role="group" aria-label="Example days">${DAYS.map((d, i) => `<button data-day="${i}" aria-pressed="${!i}"><span>${d.temp}, day ${d.day}, ${d.feel}</span><b>${d.answer}</b></button>`).join('')}</div>
     </div>
   </div></section>
   ${trim('t-1')}
-  <section class="band plum">
-    <div class="wrap">
-      <h2>The same cold day is not the same for everyone</h2>
-      <div class="facts">
-        <svg class="rope" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 6Q200 62 400 24T800 24T1220 6" fill="none" stroke="#ffc9cf" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>
-        <div>${swatch('s-ice', 'A knitted iced drink with five squares filling in')}<p class="huge">5 days</p><p>How long patients are told to avoid cold air, cold drinks and cold objects after each dose of oxaliplatin.${src('medline')}</p></div>
-        <div>${swatch('s-fever', 'A knitted thermometer rising to a marked line')}<p class="huge">38°C</p><p>The fever line at which someone in chemo should call at once. A chill from fever is easy to blame on the weather.${src('cdcFever')}</p></div>
-        <div>${swatch('s-numb', 'A knitted hand with fingertips turning blue')}<p class="huge">Numb</p><p>Hands that feel less may not notice frostbite, a hot tap or an icy step.${src('nciNerve')}</p></div>
-      </div>
-    </div>
-  </section>
+  <section class="band plum"><div class="wrap">
+    <h2>What treatment does to winter</h2>
+    <p class="lead">The same cold day is not the same for everyone. Tell Mitten which of these you have.</p>
+    <ul class="effects">${EFFECTS.map(effect).join('')}</ul>
+  </div></section>
   ${trim('t-2')}
-  <section class="band marigold"><div class="wrap duo">
-    <div>
-      <div class="doll-box"><canvas id="w-doll" role="img" aria-label="A knitted person who puts on the clothes you choose"></canvas><div class="mug"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M30 58c-12-16 12-26 0-44M52 58c-12-18 12-30 0-52M74 58c-12-16 12-26 0-44"/></svg>${art(mug, '', 420, 381)}</div></div>
-      <div class="gear" role="group" aria-label="Dress the doll">${GEAR.map(([id, name]) => `<button data-gear="${id}" aria-pressed="false">${name}</button>`).join('')}</div>
-      <p class="gear-why" aria-live="polite">Tap a piece to put it on or take it off.</p>
-    </div>
-    <div><h2>It finds the gentlest hour, and dresses you for it</h2>
+  <section class="band marigold"><div class="wrap duo product">
+    <div><h2>One answer for today, with the reasons</h2>
       <ul class="patches">
-        ${feature('clock', wood, 'The kindest time to go', 'Need to get to the pharmacy? Say how long it takes. Mitten looks through the days ahead, and every item of clothing comes with its reason.')}
-        ${feature('phone', berry, 'Is it the cold, or is it a call?', 'Three short questions sort a chilly evening from a possible fever, and write down what to say on the phone.')}
-        ${feature('house', oak, 'A house without cold traps', 'The fridge, the tap, the keys. Go room by room and swap what hurts.')}
-      </ul></div>
+        ${feature('clock', 'The kindest time to go', 'Need to get to the pharmacy? Say how long it takes, and Mitten looks through the days ahead.')}
+        ${feature('phone', 'Is it the cold, or is it a call?', 'Three short questions sort a chilly evening from a possible fever, and write down what to say on the phone.')}
+        ${feature('house', 'A home without cold traps', 'The fridge, the tap, the keys. Go room by room and swap what hurts.')}
+      </ul>
+      <div class="row"><button class="btn red" data-act="example">Try an example</button></div>
+      <p class="small">No account. What you enter stays on this device.</p></div>
+    <div class="screens">${art(appToday, 'app-wide', 1100, 760, 'The Today screen: minus four degrees, day 2 after treatment, and the advice to stay in with its reasons')}${art(appCheck, 'app-phone', 390, 760, 'The Check screen on a phone: call your care team now, with a call button and the words to say')}</div>
+  </div></section>
+  <section class="band sky"><div class="wrap duo">
+    <div class="doll-box"><canvas id="w-doll" role="img" aria-label="A knitted person who puts on the clothes you choose"></canvas><div class="mug"><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M30 58c-12-16 12-26 0-44M52 58c-12-18 12-30 0-52M74 58c-12-16 12-26 0-44"/></svg>${art(mug, '', 420, 381)}</div></div>
+    <div><h2>Dressed for your side effects, not only for the weather</h2>
+      <p class="lead">Every item on the list comes with its reason. Tap a piece to put it on or take it off.</p>
+      <div class="gear" role="group" aria-label="Dress the doll">${GEAR.map(([id, name]) => `<button data-gear="${id}" aria-pressed="false">${name}</button>`).join('')}</div>
+      <p class="gear-why"></p></div>
   </div></section>
   ${trim('t-3')}
-  <section class="band sky scarf-band"><div class="wrap duo flip">
-    <div><h2>Your winter becomes a scarf</h2>
-      <p class="lead">Knitters have long made “temperature blankets”, one stripe for each day’s weather. Yours also marks treatments and hard days. Show it to your care team, or give the pattern to someone who knits.</p>
-      <div class="row">${start().replace('white', 'red')}<button class="btn line" data-act="example">Try an example</button></div>${art(basket, 'basket', 760, 608)}</div>
-    <div class="needlework">${art(rod, 'needles', 800, 83)}<div class="scarf-peek"><canvas id="w-scarf" role="img" aria-label="A striped scarf being knitted, each stripe one winter day"></canvas></div></div>
+  <section class="band pine scarf-band"><div class="wrap duo flip">
+    <div><h2>A diary your care team can read at a glance</h2>
+      <p class="lead">Note how the cold felt, and each day becomes a stripe in the colour of its weather. Treatments and hard days are marked, so a pattern is easy to see at your next appointment.</p>
+      <div class="tag sample"><b>For your care team</b> <small>(example)</small>
+        <ul><li><span>Day 1</span>Cold sensation: sharp, outside, felt like 9°</li><li><span>Day 8</span>Cold sensation: not at all, outside, felt like 1°</li></ul></div>
+      <p class="lead">What you write can only make the advice more careful, never less.</p></div>
+    <div class="scarf-peek"><canvas id="w-scarf" role="img" aria-label="A striped knitted scarf, each stripe one winter day, with treatment days marked"></canvas></div>
   </div></section>
-  <section class="hero finale"><canvas class="scene" id="w-end" role="img" aria-label="Night over the same hills, with the words Stay warm knitted into the sky"></canvas>${art(pines, 'pines', 1920, 645)}</section>`;
+  <section class="hero finale"><canvas class="scene" id="w-end" role="img" aria-label="Night over a snowy forest, with the words Stay warm knitted into the sky"></canvas>${art(pines, 'pines', 1920, 645)}
+    <div class="row last"><button class="btn white" data-act="example">Try an example</button>${start('red')}</div></section>`;
 }
 
 export function mount() {
   const small = innerWidth < 720;
   const scene = (id, o, stitch) => new Surface($(id), { paint: makeScene(() => o), stitch, animated: true, touch: true });
   scene('#w-scene', { time: small ? 'dusk' : timeOfDay(16), snow: 1, wind: 12, lit: true, word: 'Mitten' }, small ? 5 : 10);
-  scene('#w-end', { time: 'night', snow: 0.8, wind: 8, lit: true, word: 'Stay warm', center: true, wordWidth: 0.46, wordAt: 0.27, hem: false, empty: true }, small ? 5 : 9);
+  scene('#w-end', { time: 'night', snow: 0.8, wind: 8, lit: true, word: 'Stay warm', center: true, wordWidth: 0.46, wordAt: small ? 0.24 : 0.23, hem: false, empty: true }, small ? 5 : 9);
 
   // the big mitten: runs through the three days until someone picks one
   let day = 0, from = 1, began = 0, now = 0;
@@ -108,10 +115,8 @@ export function mount() {
   }) });
   $$('[data-day]').forEach((b) => b.addEventListener('click', () => { from = day; day = Number(b.dataset.day); began = now; pressed(); mitten.redraw(); }));
 
-  new Surface($('#s-ice'), { ...SWATCH, paint: paintIce, animated: true });
-  new Surface($('#s-fever'), { ...SWATCH, paint: paintFever, animated: true });
-  new Surface($('#s-numb'), { ...SWATCH, paint: paintNumb, animated: true });
-  const T = { 't-1': ['hearts', '#a81f3a', '#3c2154', '#f6b32e', '#a81f3a'], 't-2': ['pines', '#3c2154', '#f6b32e', '#1f7a6a', '#fbfcff'], 't-3': ['zigzag', '#f6b32e', '#8fc1ee', '#c22b22', '#fbfcff'] };
+  for (const [id, paint] of EFFECTS) new Surface($(`#s-${id}`), { ...SWATCH, paint, animated: true });
+  const T = { 't-1': ['hearts', '#a81f3a', '#3c2154', '#f6b32e', '#a81f3a'], 't-2': ['zigzag', '#3c2154', '#f6b32e', '#c22b22', '#fbfcff'], 't-3': ['pines', '#8fc1ee', '#0f3f3a', '#1f7a6a', '#fbfcff'] };
   for (const [id, args] of Object.entries(T)) new Surface($(`#${id}`), { paint: paintTrim(...args), stitch: small ? 7 : 10, rows: TRIM_ROWS });
   const ink = { '#': '#fbfcff', o: '#8fc1ee', x: '#f6b32e' };
   const bg = { clock: '#a81f3a', phone: '#1c5a4e', house: '#3c2154' };
@@ -123,12 +128,12 @@ export function mount() {
   const paint = paintDoll(on);
   const doll = new Surface($('#w-doll'), { ...DOLL, animated: true, paint: (g) => {
     const n = g.still ? GEAR.length : Math.floor(g.frame / 7);
-    if (!mine && on.size < Math.min(n, GEAR.length)) { GEAR.slice(0, n).forEach(([id]) => on.add(id)); wear(); }
+    if (!mine && on.size < Math.min(n, GEAR.length)) { GEAR.slice(0, n).forEach(([id]) => on.add(id)); wear(); $('.gear-why').textContent = GEAR[Math.min(n, GEAR.length) - 1][2]; }
     paint(g);
   } });
   $$('[data-gear]').forEach((b) => b.addEventListener('click', () => {
-    mine = true; const id = b.dataset.gear;
-    if (!on.delete(id)) { on.add(id); $('.gear-why').textContent = GEAR.find(([g]) => g === id)[2]; }
+    mine = true; $('.gear-why').setAttribute('aria-live', 'polite'); const id = b.dataset.gear;
+    if (!on.delete(id)) { on.add(id); $('.gear-why').textContent = GEAR.find(([g]) => g === id)[2]; } else $('.gear-why').textContent = '';
     wear(); doll.redraw();
   }));
 
@@ -136,10 +141,8 @@ export function mount() {
   const days = scarfDays(exampleForecast().days, today, { ...blankProfile(), lastTreatment: last, treatments: [addDays(last, -14), addDays(last, -28)] });
   const c = $('#w-scarf'), rows = scarfRows(days), whole = paintScarf(days); c.style.aspectRatio = `${SCARF.cols} / ${rows * 0.86}`;
   new Surface(c, { cols: SCARF.cols, rows, animated: true, paint: (g) => {
-    const left = g.still ? 0 : Math.max(0, rows - 14 - g.frame);
+    const left = g.still ? 0 : Math.max(0, Math.round(rows * 0.6) - g.frame * 2);
     g.ctx.save(); g.ctx.translate(0, -left); whole(g); g.ctx.restore();
   } });
 
-  const sew = $('.sew');
-  new IntersectionObserver(([e], io) => { if (e.isIntersecting) { sew.classList.add('on'); io.disconnect(); } }, { threshold: 1 }).observe(sew);
 }

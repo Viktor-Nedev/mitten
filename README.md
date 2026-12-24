@@ -42,7 +42,7 @@ Press **Try an example** to look around with a made-up person and forecast.
 
 ## How it works
 
-- **The knitting is live.** Every scene is painted as a tiny picture, one pixel per stitch. A WebGL shader then turns each pixel into a V-shaped stitch with yarn shading, and it moves at eight frames a second like stop motion. There are no image files. Without WebGL, a canvas version draws the same stitches. See [`src/knit`](src/knit).
+- **The knitting is live.** Every scene is painted as a tiny picture, one pixel per stitch. A WebGL shader then turns each pixel into a V-shaped stitch with yarn shading, and it moves at eight frames a second like stop motion. The knitted pictures are not image files. The felt forest, mug, clothespins and felt background on the welcome page are images. Without WebGL, a canvas version draws the same stitches. See [`src/knit`](src/knit).
 - **The advice is fixed rules.** Pure functions combine the forecast, the cycle day and the side effects. See [`src/lib`](src/lib).
 - **The forecast** comes from Open-Meteo, with no key. The last one is kept for when you are offline.
 - **No server, no account.** Your details and diary stay in the browser. Only the town you search for and its rounded coordinates are sent, to Open-Meteo.
