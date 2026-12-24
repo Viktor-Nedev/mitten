@@ -1,13 +1,13 @@
 import { cell, ellipse, HEART, motif, rand, rect, taper } from './draw.js';
 
-export const DOLL = { cols: 56, rows: 84 };
+export const DOLL = { cols: 56, rows: 84, foot: 79 };
 const SKIN = '#d9a07c', SKIN2 = '#c78a66', RED = '#d1322b', DEEP = '#a3221f', WOOL = '#fbfcff', INK = '#221a38', MARI = '#f7b733', PINE = '#1c5a4e', PINE2 = '#134339', PLUM = '#4b2a63';
 
 /** A knitted person. `on` is the set of pieces they are wearing. */
-export function paintDoll(on) {
+export function paintDoll(on, snow = true) {
   return ({ ctx, frame }) => {
     const has = (s) => on.has(s);
-    ellipse(ctx, 28, 79, 20, 4, '#fbfcff');
+    if (snow) ellipse(ctx, 28, 79, 20, 4, '#fbfcff');
     const bob = Math.sin(frame * 0.12) > 0.3 ? 1 : 0;
 
     // legs and feet

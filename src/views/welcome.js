@@ -1,5 +1,6 @@
 import { Surface, isStill } from '../knit/renderer.js';
 import { makeScene, timeOfDay } from '../knit/scene.js';
+import { NURSE, paintNurse, paintRoom } from '../knit/clinic.js';
 import { GEAR_ICON, paintGear, paintYard } from '../knit/gear.js';
 import { DOLL, paintDoll } from '../knit/doll.js';
 import { BIG, DAYS, LOOP, paintMitten } from '../knit/mitten.js';
@@ -7,9 +8,9 @@ import { ICON, paintBattery, paintFever, paintHair, paintIce, paintIcon, paintNu
 import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
 import { SCARF, paintScarf, scarfRows } from '../knit/scarf.js';
 import { exampleForecast, blankProfile, hasSaved } from '../lib/store.js';
-import { scarfDays } from '../lib/scarf.js';
+import { ROWS_PER_DAY, scarfDays } from '../lib/scarf.js';
 import { addDays, localToday } from '../lib/cycle.js';
-import { $, $$, src } from '../ui.js';
+import { $, $$, deg, src } from '../ui.js';
 import mug from '../art/tea-mug.webp';
 import pines from '../art/felt-pines.webp';
 import appToday from '../art/app-today.webp';
@@ -90,13 +91,16 @@ export function render() {
       <p class="gear-why"></p></div>
   </div></section>
   ${trim('t-3')}
-  <section class="band pine scarf-band"><div class="wrap duo flip">
+  <section class="band pine scarf-band"><canvas id="w-room" class="scene" aria-hidden="true"></canvas><div class="wrap duo even">
     <div><h2>A diary your care team can read at a glance</h2>
       <p class="lead">Note how the cold felt, and each day becomes a stripe in the colour of its weather. Treatments and hard days are marked, so a pattern is easy to see at your next appointment.</p>
       <div class="tag felt marigold sample"><b>For your care team</b> <small>(example)</small>
         <ul><li><span>Day 1</span>Cold sensation: sharp, outside, felt like 9°</li><li><span>Day 8</span>Cold sensation: not at all, outside, felt like 1°</li></ul></div>
       <p class="lead">What you write can only make the advice more careful, never less.</p></div>
-    <div class="scarf-peek"><canvas id="w-scarf" role="img" aria-label="A striped knitted scarf, each stripe one winter day, with treatment days marked"></canvas></div>
+    <div class="visit">
+      <div class="hung"><canvas id="w-scarf" role="img" aria-label="A striped knitted scarf, each stripe one winter day, with treatment days and painful days marked"></canvas><ul class="notes"></ul></div>
+      <canvas id="w-nurse" role="img" aria-label="A knitted nurse reading the diary on a clipboard"></canvas>
+    </div>
   </div></section>
   ${trim('t-5')}
   <section class="hero finale"><canvas class="scene" id="w-end" role="img" aria-label="Night over a snowy forest, with the words Stay warm knitted into the sky"></canvas>${art(pines, 'pines', 1920, 645)}
@@ -120,19 +124,24 @@ export function mount() {
   $$('[data-day]').forEach((b) => b.addEventListener('click', () => { from = day; day = Number(b.dataset.day); began = now; pressed(); mitten.redraw(); }));
 
   for (const [id, paint] of EFFECTS) new Surface($(`#s-${id}`), { ...SWATCH, paint, animated: true });
-  const T = { 't-1': ['hearts', '#a81f3a', '#3c2154', '#f6b32e', '#a81f3a'], 't-2': ['zigzag', '#3c2154', '#f6b32e', '#c22b22', '#fbfcff'], 't-4': ['flakes', '#f6b32e', '#8fc1ee', '#2f5fc4', '#fbfcff'], 't-5': ['hearts', '#0f3f3a', '#12143f', '#a81f3a', '#fbfcff'], 't-3': ['pines', '#8fc1ee', '#0f3f3a', '#1f7a6a', '#fbfcff'] };
+  const T = { 't-1': ['hearts', '#a81f3a', '#3c2154', '#f6b32e', '#a81f3a'], 't-2': ['zigzag', '#3c2154', '#f6b32e', '#c22b22', '#fbfcff'], 't-4': ['flakes', '#f6b32e', '#8fc1ee', '#2f5fc4', '#fbfcff'], 't-5': ['hearts', '#7c4437', '#12143f', '#a81f3a', '#fbfcff'], 't-3': ['pines', '#8fc1ee', '#0f3f3a', '#1f7a6a', '#fbfcff'] };
   for (const [id, args] of Object.entries(T)) new Surface($(`#${id}`), { paint: paintTrim(...args), stitch: small ? 7 : 10, rows: TRIM_ROWS });
   const ink = { '#': '#fbfcff', o: '#8fc1ee', x: '#f6b32e' };
   const bg = { clock: '#a81f3a', phone: '#1c5a4e', house: '#3c2154' };
   $$('[data-icon]').forEach((c) => new Surface(c, { ...ICON, paint: paintIcon(c.dataset.icon, bg[c.dataset.icon], ink) }));
 
-  new Surface($('#w-yard'), { paint: paintYard, stitch: small ? 7 : 10, animated: true });
+  /** Where a figure's soles are, counted in the stitches of the scene behind it. */
+  const soles = (figure, scene, art) => (cols, rows) => {
+    const a = $(figure).getBoundingClientRect(), s = $(scene).getBoundingClientRect();
+    return { x: Math.round((a.left + a.width / 2 - s.left) / s.width * cols), y: Math.round((a.top + a.height * art.foot / art.rows - s.top) / s.height * rows) };
+  };
+  new Surface($('#w-yard'), { paint: paintYard(soles('#w-doll', '#w-yard', DOLL)), stitch: small ? 7 : 10, animated: true });
   $$('[data-gear-icon]').forEach((c) => new Surface(c, { ...GEAR_ICON, paint: paintGear(c.dataset.gearIcon) }));
 
   // the doll dresses itself once, then it is yours
   const on = new Set(); let mine = false;
   const wear = () => $$('[data-gear]').forEach((b) => b.setAttribute('aria-pressed', String(on.has(b.dataset.gear))));
-  const paint = paintDoll(on);
+  const paint = paintDoll(on, false);
   const doll = new Surface($('#w-doll'), { ...DOLL, animated: true, paint: (g) => {
     const n = g.still ? GEAR.length : Math.floor(g.frame / 7);
     if (!mine && on.size < Math.min(n, GEAR.length)) { GEAR.slice(0, n).forEach(([id]) => on.add(id)); wear(); $('.gear-why').textContent = GEAR[Math.min(n, GEAR.length) - 1][3]; }
@@ -145,11 +154,18 @@ export function mount() {
   }));
 
   const today = localToday(), last = addDays(today, -2);
-  const days = scarfDays(exampleForecast().days, today, { ...blankProfile(), lastTreatment: last, treatments: [addDays(last, -14), addDays(last, -28)] });
+  const cold = (ago, sense) => ({ type: 'cold', date: addDays(today, -ago), sense });
+  const days = scarfDays(exampleForecast().days, today, { ...blankProfile(), lastTreatment: last, treatments: [addDays(last, -14)] }, [cold(1, 2), cold(13, 1)]).slice(-18);
   const c = $('#w-scarf'), rows = scarfRows(days), whole = paintScarf(days); c.style.aspectRatio = `${SCARF.cols} / ${rows * 0.86}`;
+  // notes pinned beside their stripes; the newest day is at the top
+  const newest = [...days].reverse(), mid = newest.reduce((best, d, i) => (i > 5 && i < 11 && d.low < newest[best].low ? i : best), 6);
+  const notes = [[1, 'Dots: cold hurt that day'], [2, 'Zigzag: treatment day'], [mid, `${newest[mid].yarn.name}: a low of ${deg(newest[mid].low)}`], [16, 'The treatment before']];
+  $('.notes').innerHTML = notes.map(([i, text], n) => `<li style="top:${((SCARF.fringe + (i + 0.5) * ROWS_PER_DAY + [-2.5, 2.5, 0, 0][n]) / rows * 100).toFixed(1)}%">${text}</li>`).join('');
   new Surface(c, { cols: SCARF.cols, rows, animated: true, paint: (g) => {
     const left = g.still ? 0 : Math.max(0, Math.round(rows * 0.6) - g.frame * 2);
+    if (!left) $('.notes').classList.add('on');
     g.ctx.save(); g.ctx.translate(0, -left); whole(g); g.ctx.restore();
   } });
-
+  new Surface($('#w-nurse'), { cols: NURSE.cols, rows: NURSE.rows, animated: true, paint: paintNurse(newest.map((d) => d.yarn.hex)) });
+  new Surface($('#w-room'), { paint: paintRoom(soles('#w-nurse', '#w-room', NURSE)), stitch: small ? 7 : 10, animated: true });
 }

@@ -3,9 +3,11 @@ import '@fontsource-variable/atkinson-hyperlegible-next';
 import './styles/app.css';
 import { state, startExample, leaveExample, hasSaved } from './lib/store.js';
 import { loadWeather, live } from './context.js';
-import { setPaused, isStill } from './knit/renderer.js';
+import { setPaused, isStill, Surface } from './knit/renderer.js';
+import { paintLine } from './knit/gear.js';
+import { paintTrim, TRIM_ROWS } from './knit/trim.js';
 import { forgetLettering } from './knit/draw.js';
-import { $, $$, yarn } from './ui.js';
+import { $, $$, src, yarn } from './ui.js';
 import * as welcome from './views/welcome.js';
 import * as setup from './views/setup.js';
 import * as today from './views/today.js';
@@ -25,8 +27,21 @@ function chrome() {
   $('#top').innerHTML = `<a class="logo" href="#/">${'<img src="./icon.svg" alt="" width="36" height="36">'}<span>Mitten</span></a>
     ${state.ready && route !== '' ? `<nav aria-label="Main">${TABS.map(([id, t, c]) => `<a href="#/${id}" ${route === id ? 'aria-current="page"' : ''}>${yarn(c)}<span>${t}</span></a>`).join('')}</nav>` : ''}
     <div class="tools">${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : `<button class="tool pause" data-act="pause" aria-pressed="${paused}" aria-label="Pause movement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paused ? 'M8 5l11 7-11 7z' : 'M7 5h4v14H7zM14 5h4v14h-4z'}" fill="currentColor"/></svg><span aria-hidden="true">${paused ? 'Play' : 'Pause'}</span></button>`}${state.ready ? '<a class="tool" href="#/setup" aria-label="My details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h3m5 0h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="9.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2.5"/></svg></a>' : ''}</div>`;
-  $('#foot').innerHTML = `<div class="wrap">${state.example && route !== '' ? '<p><b>You are looking at an example</b> with a made-up person and forecast. <button class="link" data-act="leave">Use my own details</button></p>' : ''}
-    <p>Mitten gives general information and does not replace your care team. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, places by <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, both CC BY 4.0.</p></div>`;
+  const links = state.ready
+    ? TABS.map(([id, t]) => `<li><a href="#/${id}">${t}</a></li>`).join('') + '<li><a href="#/setup">My details</a></li>'
+    : '<li><button class="link" data-act="example">Try an example</button></li><li><a href="#/setup">Set up mine</a></li>';
+  $('#foot').innerHTML = `<canvas id="f-trim" class="trim" aria-hidden="true"></canvas><canvas id="f-line" aria-hidden="true"></canvas>
+    <div class="wrap">${state.example && route !== '' ? '<p class="example"><b>You are looking at an example</b> with a made-up person and forecast. <button class="link" data-act="leave">Use my own details</button></p>' : ''}
+      <div class="foot-grid">
+        <div><p class="foot-name"><img src="./icon.svg" alt="" width="52" height="52">Mitten</p>
+          <p>A winter companion for people in cancer treatment.</p><p>No account. What you enter stays on this device.</p></div>
+        <div class="foot-links"><h2>${state.ready ? 'In the app' : 'Start here'}</h2><ul>${links}</ul></div>
+        <div class="tag felt red-felt"><h2>Not sure? Call.</h2><p>During chemo, a fever of 38°C or higher means call your care team at once, day or night.${src('cdcFever')}</p><p>Mitten gives general information and does not replace your care team.</p></div>
+      </div>
+      <p class="credits">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, places by <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, both CC BY 4.0. <a href="https://github.com/viktor-nedev/mitten" target="_blank" rel="noopener">Code on GitHub</a></p></div>`;
+  const stitch = innerWidth < 720 ? 6 : 8;
+  new Surface($('#f-trim'), { paint: paintTrim('flakes', route ? '#1d2465' : '#efece6', '#1d2465', '#a81f3a'), stitch, rows: TRIM_ROWS });
+  new Surface($('#f-line'), { paint: paintLine, stitch: stitch - 2, rows: 20 });
 }
 
 /** On the welcome page the label appears once the big name is out of sight, and pause sits with the two moving scenes. */
