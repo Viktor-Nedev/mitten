@@ -3,6 +3,7 @@ import { emergencyNumber } from '../lib/check.js';
 import { BREATH, paintBreath, paintThing, THING } from '../knit/things.js';
 import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
 import { Surface } from '../knit/renderer.js';
+import armchair from '../art/armchair.webp';
 import { $, $$, src, trims } from '../ui.js';
 
 export const title = 'A warm minute';
@@ -22,8 +23,8 @@ export function render() {
         <p>This is a rest, not a treatment. Stop if it feels uncomfortable. Slow breathing can help when being tense makes breathing harder.${src('macBreath')}</p>
         <div class="tag felt red-felt"><h2>Hard to breathe, or a tight throat?</h2><p>Do not wait and breathe through it. Get help now.</p><div class="row">${em ? `<a class="btn white" href="tel:${em}">Call ${em}</a>` : '<b>Call your local emergency number.</b>'}<a class="btn white" href="#/check">Check my signs</a></div></div></div>
     </div></section>
-  <canvas class="trim" data-trim="flakes,#12143f,#f6b32e,#a81f3a" aria-hidden="true"></canvas>
-  <section class="band marigold"><div class="wrap"><h2>Then warm up slowly</h2><ul class="ways">${WAYS.map(([icon, t, d, s]) => `<li class="tag felt"><i class="tile"><canvas data-thing="${icon}"></canvas></i><div><h3>${t}</h3><p>${d}${src(s)}</p></div></li>`).join('')}</ul></div></section>`;
+  <canvas class="trim" data-trim="flakes,#12143f,#8fc1ee,#a81f3a" aria-hidden="true"></canvas>
+  <section class="band sky"><div class="wrap duo even seat"><img class="photo" src="${armchair}" width="778" height="800" alt="" loading="lazy" decoding="async"><div><h2>Then warm up slowly</h2><ul class="ways">${WAYS.map(([icon, t, d, s]) => `<li class="tag felt"><i class="tile"><canvas data-thing="${icon}"></canvas></i><div><h3>${t}</h3><p>${d}${src(s)}</p></div></li>`).join('')}</ul></div></div></section>`;
 }
 
 export function mount() {

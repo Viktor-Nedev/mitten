@@ -16,6 +16,7 @@ import { SENSES } from '../lib/diary.js';
 import { clockAt, drawStrip, onTick } from '../strip.js';
 import { now } from '../context.js';
 import { weatherProblem } from './today.js';
+import parcel from '../art/parcel.webp';
 import { $, $$, clock, dayName, deg, esc, share, copy, src, soles, toast, trims } from '../ui.js';
 
 export const title = 'Go out';
@@ -79,7 +80,7 @@ export function render() {
     <div class="duo even asks">
     <div><div class="tag felt"><h3>One quick message</h3><div class="choices" role="group" aria-label="What would help?">${HELP.map(([id, t]) => `<label><input type="radio" name="help" value="${id}" ${id === help ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
       <label>Your message<textarea id="msg" rows="6">${esc(message(w, n))}</textarea></label><div class="row"><button class="btn red" id="share">Send it</button><button class="btn line" id="copy">Copy</button></div></div>
-      <div class="asked" aria-hidden="true"><canvas id="asked"></canvas></div></div>
+      <div class="asked" aria-hidden="true"><canvas id="asked"></canvas></div><img class="photo" src="${parcel}" width="800" height="668" alt="" loading="lazy" decoding="async"></div>
     <form class="tag felt" id="page"><h3>A page for everyone who asks “how can I help?”</h3><p>Pick what would help. They open a link and see it, with no app and no account.</p>
       <div class="ticks two" role="group" aria-label="What would help">${TASKS.map((t) => `<label class="tick"><input type="checkbox" name="tasks" value="${t.id}" ${ask.tasks.includes(t.id) ? 'checked' : ''}><span><b>${t.label}</b></span></label>`).join('')}</div>
       <h3>What they should know</h3><div class="ticks" role="group" aria-label="What they should know">${TELL.map((t) => `<label class="tick"><input type="checkbox" name="tell" value="${t.id}" ${ask.tell.includes(t.id) ? 'checked' : ''}><span>${t.text}</span></label>`).join('')}</div>

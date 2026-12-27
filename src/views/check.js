@@ -8,6 +8,7 @@ import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
 import { Surface } from '../knit/renderer.js';
 import { clockAt } from '../strip.js';
 import { now } from '../context.js';
+import bagPhoto from '../art/hospital-bag.webp';
 import { $, $$, bodyTemp, copy, esc, fromUnit, shortDate, soles, src, toUnit, toast, trims } from '../ui.js';
 
 export const title = 'Check';
@@ -25,7 +26,7 @@ function ready() {
   return `<canvas class="trim" data-trim="hearts,#7c4437,#0f3f3a,#a81f3a" aria-hidden="true"></canvas>
   <section class="band pine"><div class="wrap"><h2>Ready, just in case</h2><p class="lead">Most checks end with a warm drink. For the others, it helps when this is done.</p>
     <div class="ready">
-      <div class="tag felt"><h3>A bag by the door</h3><p id="packed" role="status">${packed} of ${BAG.length} packed</p><div class="ticks">${BAG.map((b) => `<label class="tick"><input type="checkbox" data-bag="${b.id}" ${state.kit[b.id] ? 'checked' : ''}><span>${b.text}</span></label>`).join('')}</div><p class="small">This is our own packing list. Your hospital may have one too.</p></div>
+      <div class="tag felt pack"><img class="photo" src="${bagPhoto}" width="757" height="800" alt="" loading="lazy" decoding="async"><div><h3>A bag by the door</h3><p id="packed" role="status">${packed} of ${BAG.length} packed</p><div class="ticks">${BAG.map((b) => `<label class="tick"><input type="checkbox" data-bag="${b.id}" ${state.kit[b.id] ? 'checked' : ''}><span>${b.text}</span></label>`).join('')}</div><p class="small">This is our own packing list. Your hospital may have one too.</p></div></div>
       <div class="tag felt marigold"><h3>A card for your wallet</h3><div class="mini-card" aria-hidden="true"><b>I am having cancer treatment</b><span>Call my care team</span><em>${esc(p.phone) || '…'}</em></div><p>If you cannot explain, the card does: that you are in treatment, who to call, and which temperature is an emergency.</p><p>${p.phone ? `It already has your team’s number, ${esc(p.phone)}.` : '<b>Your team’s number is missing.</b> <a href="#/setup">Add it</a>, so the card can show it.'}</p><a class="btn night" href="#/card">Make my card</a></div>
       <div class="tag felt"><h3>Your last checks</h3>${checks.length ? `<ul class="past">${checks.map((e) => `<li><b>${shortDate(e.date)}</b><span>${RESULTS[e.result].title}${e.tempC != null ? `, ${bodyTemp(e.tempC)}` : ''}</span></li>`).join('')}</ul>` : '<p>Nothing saved yet. After a check you can keep the answer here.</p>'}<canvas id="calm" aria-hidden="true"></canvas><h3>Just cold, and tense?</h3><p>Sit down for a minute with a mitten that breathes.</p><a class="btn line" href="#/warm">Take a warm minute</a></div>
     </div></div></section>`;

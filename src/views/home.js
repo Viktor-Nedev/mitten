@@ -4,6 +4,7 @@ import { paintGarden, paintShelf, shelves } from '../knit/things.js';
 import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
 import { Surface } from '../knit/renderer.js';
 import { SHELF } from '../lib/kit.js';
+import thermometer from '../art/thermometer.webp';
 import { $, $$, copy, esc, share, soles, src, trims } from '../ui.js';
 
 export const title = 'Home';
@@ -51,7 +52,7 @@ export function render() {
   <canvas class="trim" data-trim="flakes,#f6b32e,#a81f3a,#2f5fc4" aria-hidden="true"></canvas>
   <section class="band red"><div class="wrap"><div class="split"><h2>The winter shelf</h2><p class="lead" id="stock" role="status">${stocked()}</p></div>
     <div class="shelf"><canvas id="shelf" role="img" aria-label="A knitted shelf. Each thing you have at home appears on it."></canvas>
-      <div class="tag felt"><p>Tick what you already have. The rest goes on the list above.</p><div class="stock">${SHELF.map((s) => `<div><label class="tick"><input type="checkbox" data-kit="${s.id}" ${state.kit[s.id] ? 'checked' : ''}><span><b>${s.name}</b><small>${s.why}</small></span></label>${s.source ? `<span class="under">${src(s.source)}</span>` : ''}</div>`).join('')}</div></div></div></div></section>`;
+      <div class="tag felt pack"><img class="photo" src="${thermometer}" width="800" height="650" alt="" loading="lazy" decoding="async"><div><p>Tick what you already have. The rest goes on the list above.</p><div class="stock">${SHELF.map((s) => `<div><label class="tick"><input type="checkbox" data-kit="${s.id}" ${state.kit[s.id] ? 'checked' : ''}><span><b>${s.name}</b><small>${s.why}</small></span></label>${s.source ? `<span class="under">${src(s.source)}</span>` : ''}</div>`).join('')}</div></div></div></div></div></section>`;
 }
 
 export function mount() {

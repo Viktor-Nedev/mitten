@@ -5,6 +5,7 @@ import { makeScene, timeOfDay } from '../knit/scene.js';
 import { paintThing, THING } from '../knit/things.js';
 import { paintTrim, TRIM_ROWS } from '../knit/trim.js';
 import { Surface } from '../knit/renderer.js';
+import parcel from '../art/parcel.webp';
 import { $, $$, esc, shortDate, share, src, trims } from '../ui.js';
 
 export const title = 'How to help';
@@ -19,7 +20,7 @@ export function render() {
     <div class="tag felt hero-tag"><p class="where">Written on ${shortDate(p.date)}</p><h1>How to help ${esc(who)}</h1>
       <p>Winter is harder during cancer treatment. You asked what you could do. Pick one thing, and say when you will do it.</p>
       ${p.note ? `<blockquote>${esc(p.note)}</blockquote>` : ''}${age > 7 ? '<p><b>This list is more than a week old.</b> Ask if it still fits.</p>' : ''}</div></section>
-  <section class="band marigold"><div class="wrap"><h2>What would help</h2><ul class="ways">${TASKS.filter((t) => p.tasks.includes(t.id)).map((t) => `<li class="tag felt"><i class="tile"><canvas data-thing="${t.icon}"></canvas></i><div><h3>${t.label.replace(/ me /, ' them ').replace(' with me', ' with them')}</h3><p>${t.how.replace(' my ', ' their ')}${src(t.source)}</p><button class="btn red" data-do="${t.id}">I can do this</button></div></li>`).join('')}</ul></div></section>
+  <section class="band marigold"><div class="wrap"><div class="lead-in"><div><h2>What would help</h2><p class="lead">Small things count. Bring it to the door, stay ten minutes, or just do it and send a message.</p></div><img class="photo" src="${parcel}" width="800" height="668" alt="" loading="lazy" decoding="async"></div><ul class="ways">${TASKS.filter((t) => p.tasks.includes(t.id)).map((t) => `<li class="tag felt"><i class="tile"><canvas data-thing="${t.icon}"></canvas></i><div><h3>${t.label.replace(/ me /, ' them ').replace(' with me', ' with them')}</h3><p>${t.how.replace(' my ', ' their ')}${src(t.source)}</p><button class="btn red" data-do="${t.id}">I can do this</button></div></li>`).join('')}</ul></div></section>
   <canvas class="trim" data-trim="zigzag,#f6b32e,#0f3f3a,#f6b32e" aria-hidden="true"></canvas>
   <section class="band pine"><div class="wrap duo even know">
     <div>${p.tell.length ? `<h2>Good to know</h2><ul class="why">${TELL.filter((t) => p.tell.includes(t.id)).map((t) => `<li>${t.text}${src(t.source)}</li>`).join('')}</ul>` : '<h2>Good to know</h2><p>Ask before you come, and do not mind a last-minute “not today”.</p>'}</div>
