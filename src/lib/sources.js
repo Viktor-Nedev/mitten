@@ -11,5 +11,10 @@ export const SOURCES = {
   macSkin: { name: 'Macmillan: Skin and nail changes', url: 'https://www.macmillan.org.uk/cancer-information-and-support/impacts-of-cancer/changes-to-your-appearance-and-body-image/skin-and-nail-changes-from-cancer-treatment' },
   macHair: { name: 'Macmillan: Hair loss', url: 'https://www.macmillan.org.uk/cancer-information-and-support/impacts-of-cancer/hair-loss' },
   cdcWinter: { name: 'CDC: Preventing cold injuries', url: 'https://www.cdc.gov/winter-weather/prevention/' },
+  nciFatigue: { name: 'National Cancer Institute: Fatigue', url: 'https://www.cancer.gov/about-cancer/treatment/side-effects/fatigue' },
+  nciQuestions: { name: 'National Cancer Institute: Questions to ask', url: 'https://www.cancer.gov/about-cancer/treatment/questions' },
+  macInf: { name: 'Macmillan: Infection', url: 'https://www.macmillan.org.uk/cancer-information-and-support/impacts-of-cancer/infection' },
+  macTired: { name: 'Macmillan: Tiredness', url: 'https://www.macmillan.org.uk/cancer-information-and-support/impacts-of-cancer/tiredness' },
+  macBreath: { name: 'Macmillan: Breathlessness', url: 'https://www.macmillan.org.uk/cancer-information-and-support/impacts-of-cancer/breathlessness' },
   nws: { name: 'US National Weather Service: Wind chill', url: 'https://www.weather.gov/safety/cold-wind-chill-chart' },
 };

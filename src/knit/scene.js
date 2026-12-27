@@ -62,7 +62,7 @@ export function makeScene(get) {
     const wide = cols > 90;
     const ground = hemY - Math.round(rows * (wide ? 0.13 : 0.09));
     const nearY = (x) => Math.round(ground + ridge(x, 0.045, 0.08, 2) * 3);
-    const dx = Math.round(cols * (wide ? (o.big ? 0.47 : 0.86) : o.big ? 0.1 : 0.82)), dy = Math.round(rows * (o.big && !wide ? 0.52 : wide ? 0.17 : o.word ? 0.13 : 0.26));
+    const dx = Math.round(cols * (wide ? (o.big ? 0.53 : 0.86) : o.big ? 0.1 : 0.82)), dy = Math.round(rows * (o.big ? (wide ? 0.46 : 0.52) : wide ? 0.17 : o.word ? 0.13 : 0.26));
     const k = [cols, rows, o.time, o.hem, Boolean(o.big)].join();
     if (k !== key) {
       key = k;

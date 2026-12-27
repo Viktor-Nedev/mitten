@@ -36,3 +36,14 @@ export async function share(text) {
   try { await navigator.share({ text }); } catch (e) { if (e.name !== 'AbortError') copy(text); }
 }
 export const yarn = (c) => `<svg class="yarn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="${c}"/><path d="M4 8c5-1 11 2 14 8M3 13c4-1 8 1 11 7M8 3c6 1 11 5 13 11M13 2c4 2 7 4 8.5 8" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+/** Offers a small text file to save. */
+export function download(name, text, type = 'text/plain') {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/** Paints every `data-trim="kind,above,below,main"` border on the page. */
+export const trims = (Surface, paintTrim, rows) => $$('[data-trim]').forEach((c) => new Surface(c, { paint: paintTrim(...c.dataset.trim.split(',')), stitch: innerWidth < 720 ? 7 : 10, rows }));
+/** Where a figure's soles are, counted in the stitches of the scene behind it. */
+export const soles = (figure, scene, art) => (cols, rows) => {
+  const a = $(figure).getBoundingClientRect(), s = $(scene).getBoundingClientRect();
+  return { x: Math.round(((a.left + a.width / 2 - s.left) / s.width) * cols), y: Math.round(((a.top + (a.height * art.foot) / art.rows - s.top) / s.height) * rows) };
+};

@@ -43,6 +43,16 @@ One app that joins three things: the live forecast, the day of the treatment cyc
 8. **Verify.** Tests, a real browser on desktop and phone sizes, live API.
 9. **Hand in.** README, abstract under 300 words, three-minute video script.
 
+## Second round: a tool for every day
+
+Plan, go out, note it, show it, let others help.
+
+- **Plan:** fourteen days with weather and cycle day, appointments, calendar export.
+- **Go out:** a halfway timer that survives a reload and ends with "did the cold hurt?".
+- **Note:** a ten-second check-in. Readings outside the safe range go to the check.
+- **Show:** the diary by cycle day, questions for the next visit, one page to print, a wallet card.
+- **Help:** a page inside a link, with only the jobs and notes the patient picked.
+
 ## Safety rules for the logic
 - Advice is fixed rules, never generated text.
 - The diary can only make Mitten **more** careful, never less.

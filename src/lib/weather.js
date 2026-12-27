@@ -1,6 +1,7 @@
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODE = 'https://geocoding-api.open-meteo.com/v1/search';
 export const PAST_DAYS = 42;
+export const FORECAST_DAYS = 14;
 
 /** US National Weather Service wind chill. Input and output in °C and km/h. */
 export function windChill(tC, kmh) {
@@ -67,7 +68,7 @@ async function getJson(url) {
 export async function fetchForecast({ lat, lon }) {
   const q = new URLSearchParams({
     latitude: lat.toFixed(2), longitude: lon.toFixed(2), timezone: 'auto',
-    past_days: PAST_DAYS, forecast_days: 3,
+    past_days: PAST_DAYS, forecast_days: FORECAST_DAYS,
     hourly: 'temperature_2m,apparent_temperature,wind_speed_10m,precipitation,snowfall,weather_code,uv_index,is_day',
     daily: 'apparent_temperature_min',
   });

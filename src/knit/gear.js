@@ -25,7 +25,7 @@ export function paintLine({ ctx, cols }) {
 }
 
 /** A winter day behind the doll. The sky has no stitches, so the felt shows through. `at` says where the boots are. */
-export const paintYard = (at) => ({ ctx, cols, rows, frame, still }) => {
+export const paintYard = (at, falling = 1) => ({ ctx, cols, rows, frame, still }) => {
   const f = still ? 0 : frame, foot = at(cols, rows);
   const hill = (x, a, b) => Math.sin(x * a + b) * 0.6 + Math.sin(x * a * 2.3 + b) * 0.4;
   // the snow line passes just above the soles, flat around the feet
@@ -44,5 +44,5 @@ export const paintYard = (at) => ({ ctx, cols, rows, frame, still }) => {
   ellipse(ctx, foot.x + 1, foot.y + 0.5, 14, 1.6, '#b4cdec'); // shadow under the boots
   for (let i = 0; i < 7; i++) rect(ctx, foot.x - 24 - i * 6, foot.y + 4 + (i % 2) * 2 + i * 0.4, 3, 2, '#c3d7ef'); // footprints
   ctx.fillStyle = '#ffffff';
-  for (let i = 0; i < cols * rows * 0.004; i++) ctx.fillRect(Math.floor((rand(i + 31) * cols + Math.sin(f * 0.08 + i) * 2 + cols) % cols), Math.floor((rand(i) * rows + f * (0.3 + rand(i + 7) * 0.4)) % rows), 1, 1);
+  for (let i = 0; i < cols * rows * 0.004 * falling; i++) ctx.fillRect(Math.floor((rand(i + 31) * cols + Math.sin(f * 0.08 + i) * 2 + cols) % cols), Math.floor((rand(i) * rows + f * (0.3 + rand(i + 7) * 0.4)) % rows), 1, 1);
 };
